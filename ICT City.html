@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICT City</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#fff;--ink:#1b2550;--pink:#ff4f9a;--sun:#ffc72c;--sky:#38bdf8;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#202859;--ink:#eef0ff}}
+:root[data-theme="dark"]{--panel:#202859;--ink:#eef0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fe3ff;font:500 16px/1.35 Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:var(--ink);cursor:pointer;touch-action:none}
+#hud{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:6px}
+.chip{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:2px 10px;box-shadow:0 3px 0 var(--ink)}
+.chip small{display:block;font-size:11px;opacity:.7;line-height:1}
+.chip b{font-size:17px}
+#top2{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:6px}
+#top2 button,#acts button{background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;box-shadow:0 4px 0 var(--ink)}
+#top2 button:active,#acts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);width:min(92vw,460px);background:var(--panel);border:3px solid var(--pink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#joy{position:fixed;left:calc(env(safe-area-inset-left,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(27,37,80,.55);touch-action:none;display:flex;align-items:center;justify-content:center}
+#knob{width:54px;height:54px;border-radius:50%;background:var(--pink);border:3px solid var(--ink);pointer-events:none}
+#acts{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+#bj{width:92px;height:92px;border-radius:50%!important;background:var(--pink)!important;color:#fff;font-size:18px}
+#bt{display:none;background:#fff}
+#dg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 160px);transform:translateX(-50%);width:min(92vw,480px);background:var(--panel);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 var(--ink);display:none}
+#dg b{color:var(--pink)}#dg p{margin:4px 0 8px}
+#dx{background:var(--sky);border:3px solid var(--ink);border-radius:12px;padding:6px 18px;font-weight:700}
+#md,#st{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,26,58,.72);padding:16px}
+#st{display:flex;background:linear-gradient(#38bdf8cc,#ff4f9acc)}
+.box{background:var(--panel);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:20px;max-width:480px;width:100%;max-height:88vh;overflow:auto;text-align:center}
+h1,h2{margin:0 0 8px;line-height:1.05}h1{font-size:clamp(2.6rem,12vw,4rem);color:var(--pink);text-shadow:3px 3px 0 var(--ink)}
+.x,.go{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 26px;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--ink);margin-top:10px}
+.sw{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid var(--ink)}
+.sw button.on{outline:4px solid var(--sun)}
+.mcs{display:grid;gap:10px}
+.mc{display:grid;text-align:left;background:var(--c);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);color:#1b2550}
+.mc b{font-size:19px}.mc em{font-style:normal;font-weight:700}
+.nt{text-align:left;margin:8px 0;padding:8px 10px;border-left:6px solid var(--pink);background:rgba(127,127,127,.12);border-radius:8px}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><div class="chip"><small>Peta</small><b id="mn"></b></div><div class="chip"><small>Koin</small><b id="co">0</b></div><div class="chip"><small>Orb</small><b id="ob">0/5</b></div></div>
+<div id="top2"><button id="bm">Peta</button><button id="bn">Catatan</button></div>
+<div id="toast"></div>
+<div id="dg"><b id="dn"></b><p id="dt"></p><button id="dx">Lanjut</button></div>
+<div id="joy"><i id="knob"></i></div>
+<div id="acts"><button id="bt">Bicara</button><button id="bj">Lompat</button></div>
+<div id="md"></div><div id="fade"></div>
+<div id="st"><div class="box">
+<h1>ICT City</h1>
+<p>Jelajahi 3 dunia, kumpulkan 15 Orb Pengetahuan, dan jadilah Master ICT!</p>
+<p>Pilih warna karaktermu:</p>
+<div class="sw" id="sw"></div>
+<button class="go" id="go">Main</button>
+<p style="font-size:14px;opacity:.8">HP: joystick kiri untuk jalan, geser layar untuk memutar kamera.<br>Laptop: WASD, spasi untuk lompat, seret mouse, E untuk bicara.</p>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),cv=$("#cv");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,220);
+scene.fog=new THREE.Fog(0xffffff,45,120);
+const hemi=new THREE.HemisphereLight(0xffffff,0x7a86a8,.95),sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(20,40,15);scene.add(hemi,sun);
+const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+addEventListener("resize",size);size();
+
+// ===== data =====
+const MAPS=[
+{n:"Kota Pixel",t:"Hardware komputer",cc:"7ed957",sky:0x9fe3ff,sea:0x56b86b,clamp:1,dc:"tree",sp:[0,8],oc:0xff4f9a,
+ pl:[[0,0,46,46,0,0x7ed957],[-12,-8,4,4,.6,0xffffff],[-8,-8,4,4,1.2,0xffffff],[-4,-8,4,4,1.8,0xffffff],[14,-10,6,6,5,0xff7aa8],[-14,12,7,6,4,0xffd166],[14,12,6,6,6,0x7aa8ff],[0,-16,6,2,.6,0xffc72c],[0,16,4,4,1,0xe0307f]],
+ orbs:[["CPU",-4,-8,"CPU adalah otak komputer. Ia menjalankan instruksi program jutaan kali per detik."],["RAM",0,16,"RAM menyimpan data sementara yang sedang dipakai. Saat komputer mati, isinya hilang."],["SSD",0,-16,"SSD menyimpan data permanen tanpa bagian berputar, jadi lebih cepat dan tahan banting."],["Monitor",-20,-15,"Monitor adalah perangkat keluaran. Ia menampilkan hasil kerja komputer."],["Keyboard",20,0,"Keyboard adalah perangkat masukan. Ia mengubah ketikanmu menjadi data."]],
+ npc:[5,4,"Pak Byte",0xff9f1c,["Halo! Aku Pak Byte. ICT artinya Teknologi Informasi dan Komunikasi: alat untuk mengolah, menyimpan, dan mengirim informasi.","Komputer punya 4 tugas: masukan (input), proses, keluaran (output), dan penyimpanan.","Kumpulkan 5 Orb Hardware di kota ini. Ada yang di atas tangga, lho!"]],
+ por:[[-18,-18,1],[18,-18,2]]},
+{n:"Lab Cyber",t:"Keamanan digital",cc:"38bdf8",sky:0x1b2a6b,sea:0x0b1030,clamp:1,dc:"pillar",sp:[0,-14],oc:0x00e5ff,
+ pl:[[0,0,46,46,0,0x26357a],[-10,-6,4,4,.6,0x00e5ff],[-6,-6,4,4,1.2,0x00e5ff],[-2,-6,4,4,1.8,0x00e5ff],[2,-6,4,4,2.4,0x00e5ff],[12,10,4,4,3,0xb388ff],[-12,12,4,4,3,0xff4081],[0,9,14,1.5,2.4,0x536dfe],[-16,-14,5,5,.6,0xffea00]],
+ orbs:[["Password",2,-6,"Password kuat itu panjang: campur huruf besar, kecil, angka, dan simbol. Jangan dipakai di banyak akun."],["2FA",-16,-14,"Verifikasi 2 langkah menambah pengaman. Meski password bocor, akun tetap sulit dibobol."],["Phishing",0,17,"Phishing adalah pesan palsu yang memancing kamu memberi data. Cek pengirim dan tautannya."],["Update",-20,2,"Update menambal celah keamanan. Menunda update memberi jalan masuk bagi virus."],["Backup",18,-4,"Backup adalah salinan data di tempat lain, jadi file tetap selamat saat perangkat rusak."]],
+ npc:[4,-12,"Kak Cyber",0x00e5ff,["Selamat datang di Lab Cyber! Di sini kita belajar menjaga data tetap aman.","Penjahat dunia maya mencuri akun lewat password lemah dan pesan palsu.","Temukan 5 Orb Keamanan. Sebagian ada di atas blok neon!"]],
+ por:[[-18,18,0],[18,18,2]]},
+{n:"Pulau Jaringan",t:"Internet dan jaringan",cc:"ffc72c",sky:0x7fd6ff,sea:0x2aa9e0,sp:[0,0],oc:0xffc72c,
+ pl:[[0,0,10,10,0,0xffd166],[0,10.5,6,6,0,0x7ed957],[-8.5,10.5,6,6,.5,0xff9ec4],[-8.5,19,6,6,1,0x7aa8ff],[0,19,6,6,1.5,0xb388ff],[8.5,19,6,6,2,0xff7a59],[10.5,0,6,6,.5,0x7ed957],[10.5,-8.5,6,6,1,0xffd166],[0,-10.5,6,6,.5,0xff9ec4]],
+ orbs:[["Alamat IP",-8.5,10.5,"Alamat IP adalah nomor unik perangkat di jaringan, seperti alamat rumah untuk data."],["Router",-8.5,19,"Router mengarahkan paket data ke tujuan yang benar, seperti petugas lalu lintas."],["Wi-Fi",8.5,19,"Wi-Fi mengirim data lewat gelombang radio, tanpa kabel."],["Server",10.5,-8.5,"Server adalah komputer yang melayani permintaan, misalnya mengirim halaman web ke kamu."],["Cloud",0,-10.5,"Cloud menyimpan data di server milik penyedia layanan, jadi bisa diakses dari mana saja."]],
+ npc:[0,3,"Nona Wi-Fi",0xb388ff,["Aku Nona Wi-Fi! Internet adalah jaringan jutaan perangkat yang saling terhubung.","Pulau-pulau ini seperti perangkat. Kamu melompat antar pulau seperti data berpindah antar router.","Cari 5 Orb Jaringan. Hati-hati, jangan jatuh ke laut!"]],
+ por:[[-3.5,-3.5,0],[3.5,-3.5,1]]}];
+const PC=[0x7ed957,0x00e5ff,0xffc72c],SW=[0xff4f9a,0x38bdf8,0x7ed957,0xffc72c,0xb388ff,0xff7a59];
+
+// ===== audio, state =====
+let ac;const beep=(f,d=.1,ty="sine")=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+let S={c:0,o:[[],[],[]],col:SW[0]};
+try{const j=JSON.parse(localStorage.getItem("ictcity"));if(j&&j.o&&j.o.length==3)S=j}catch(e){}
+const save=()=>{try{localStorage.setItem("ictcity",JSON.stringify(S))}catch(e){}};
+
+// ===== helpers =====
+function lab(t){const c=document.createElement("canvas");c.width=320;c.height=64;const g=c.getContext("2d");g.font="bold 36px sans-serif";g.textAlign="center";g.lineWidth=7;g.strokeStyle="#1b2550";g.fillStyle="#fff";g.strokeText(t,160,46);g.fillText(t,160,46);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(3.2,.64,1);return s}
+function avatar(c){const g=new THREE.Group(),L=x=>new THREE.MeshLambertMaterial({color:x}),B=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ const body=B(.7,.75,.42,L(c));body.position.y=.95;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),L(0xffd7b5));head.position.y=1.65;
+ const e1=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),L(0x222222));e1.position.set(-.15,1.7,.36);const e2=e1.clone();e2.position.x=.15;
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.16,16),L(c));cap.position.y=1.98;
+ const leg=x=>{const q=new THREE.Group(),m=B(.24,.55,.24,L(0x2d3a6e));m.position.y=-.27;q.add(m);q.position.set(x,.58,0);return q};
+ const arm=x=>{const q=new THREE.Group(),m=B(.2,.55,.2,L(c));m.position.y=-.25;q.add(m);q.position.set(x,1.25,0);return q};
+ const l1=leg(-.17),l2=leg(.17),a1=arm(-.47),a2=arm(.47);g.add(body,head,e1,e2,cap,l1,l2,a1,a2);g.userData={l1,l2,a1,a2};return g}
+
+// ===== world =====
+const p={x:0,y:0,z:0},sh=new THREE.Mesh(new THREE.CircleGeometry(.5,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3}));sh.rotation.x=-Math.PI/2;scene.add(sh);
+let me,W,pl=[],cur=0,coins=[],orbs=[],ports=[],npc=null,npcNear=false,vy=0,gnd=false,pcd=0,fl=0;
+function setAv(c){if(me)scene.remove(me);me=avatar(c);scene.add(me)}
+const gh=(x,z,y)=>{let b=-99;for(const q of pl)if(Math.abs(x-q[0])<q[2]/2&&Math.abs(z-q[1])<q[3]/2&&q[4]<=y+.65&&q[4]>b)b=q[4];return b};
+const blk=(x,z)=>(MAPS[cur].clamp&&(Math.abs(x)>22.5||Math.abs(z)>22.5))||pl.some(q=>Math.abs(x-q[0])<q[2]/2&&Math.abs(z-q[1])<q[3]/2&&q[4]>p.y+.65);
+function hud(){$("#mn").textContent=MAPS[cur].n;$("#co").textContent=S.c;$("#ob").textContent=S.o[cur].length+"/5"}
+function build(i){
+ if(W)scene.remove(W);const m=MAPS[i];W=new THREE.Group();scene.add(W);pl=m.pl;cur=i;coins=[];orbs=[];ports=[];
+ scene.background=new THREE.Color(m.sky);scene.fog.color.set(m.sky);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshLambertMaterial({color:m.sea}));f.rotation.x=-Math.PI/2;f.position.y=-6;W.add(f);
+ for(const q of pl){const H=q[4]+6,b=new THREE.Mesh(new THREE.BoxGeometry(q[2],H,q[3]),new THREE.MeshLambertMaterial({color:q[5]}));b.position.set(q[0],q[4]-H/2,q[1]);W.add(b)}
+ p.x=m.sp[0];p.z=m.sp[1];p.y=gh(p.x,p.z,99);vy=0;
+ const low=pl.filter(a=>a[4]<=1.3);
+ for(let k=0;k<9;k++)for(let t=0;t<20;t++){const q=low[Math.floor(Math.random()*low.length)],x=q[0]+(Math.random()-.5)*(q[2]-1.5),z=q[1]+(Math.random()-.5)*(q[3]-1.5);
+  if(gh(x,z,99)>q[4]+.01)continue;
+  const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.1,18),new THREE.MeshLambertMaterial({color:0xffc72c,emissive:0xffa000,emissiveIntensity:.6}));c.rotation.x=Math.PI/2;g.add(c);g.position.set(x,q[4]+.9,z);W.add(g);coins.push({g,on:1,y:q[4]+.9});break}
+ m.orbs.forEach((o,i2)=>{if(S.o[i].includes(i2))return;
+  const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.45,18,14),new THREE.MeshLambertMaterial({color:m.oc,emissive:m.oc,emissiveIntensity:.9}));
+  const r=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,8,24),new THREE.MeshBasicMaterial({color:0xffffff}));r.rotation.x=1.2;
+  const s=lab(o[0]);s.position.y=1.3;g.add(b,r,s);const y=gh(o[1],o[2],99)+1.3;g.position.set(o[1],y,o[2]);W.add(g);orbs.push({g,i:i2,y,on:1,r})});
+ const n=m.npc,ng=avatar(n[3]);ng.position.set(n[0],gh(n[0],n[1],99),n[1]);ng.rotation.y=Math.atan2(m.sp[0]-n[0],m.sp[1]-n[1]);const ns=lab(n[2]);ns.position.y=2.7;ng.add(ns);W.add(ng);npc={g:ng,x:n[0],z:n[1]};
+ for(const [x,z,d] of m.por){const g=new THREE.Group(),c=PC[d];
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.2,12,32),new THREE.MeshBasicMaterial({color:c})),disc=new THREE.Mesh(new THREE.CircleGeometry(1.25,24),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35,side:THREE.DoubleSide}));
+  ring.position.y=disc.position.y=1.6;const s=lab(MAPS[d].n);s.position.y=3.7;g.add(ring,disc,s);g.position.set(x,gh(x,z,99),z);g.rotation.y=Math.atan2(-x,-z);W.add(g);ports.push({g,d,x,z,ring})}
+ if(m.dc)for(let k=0,n2=0;k<80&&n2<18;k++){const x=(Math.random()-.5)*42,z=(Math.random()-.5)*42;
+  if(gh(x,z,99)!=0||Math.hypot(x-m.sp[0],z-m.sp[1])<6||m.por.some(a=>Math.hypot(a[0]-x,a[1]-z)<5)||Math.hypot(x-n[0],z-n[1])<4)continue;n2++;
+  const g=new THREE.Group();
+  if(m.dc=="tree"){const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,1.3,8),new THREE.MeshLambertMaterial({color:0x8b5a2b}));t.position.y=.65;const l=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshLambertMaterial({color:0x2fa84f}));l.position.y=2;g.add(t,l)}
+  else{const c=[0x00e5ff,0xff4081,0xb388ff,0x76ff03][k%4],h=2+Math.random()*3,b=new THREE.Mesh(new THREE.BoxGeometry(.6,h,.6),new THREE.MeshBasicMaterial({color:c}));b.position.y=h/2;g.add(b)}
+  g.position.set(x,0,z);W.add(g)}
+ hud()}
+
+// ===== ui =====
+let started=false,dl=null,modalOn=false,tmr;
+const busy=()=>!started||dl||modalOn;
+function card(t,b){const e=$("#toast");e.innerHTML="<b>"+t+"</b><br>"+b;e.style.opacity=1;clearTimeout(tmr);tmr=setTimeout(()=>e.style.opacity=0,6000)}
+function modal(h){$("#md").innerHTML='<div class="box">'+h+'<button class="x" id="mx">Tutup</button></div>';$("#md").style.display="flex";modalOn=true;$("#mx").onclick=closeM}
+function closeM(){$("#md").style.display="none";modalOn=false}
+function menu(){modal("<h2>Pilih Peta</h2><div class=mcs>"+MAPS.map((m,i)=>`<button class="mc" data-m="${i}" style="--c:#${m.cc}"><b>${m.n}</b><span>${m.t}</span><em>${S.o[i].length==5?"Selesai ✓":"Orb "+S.o[i].length+"/5"}</em></button>`).join("")+"</div>")}
+function notes(){let h="";MAPS.forEach((m,i)=>S.o[i].forEach(j=>h+=`<div class="nt"><b>${m.orbs[j][0]}</b><br>${m.orbs[j][3]}</div>`));modal("<h2>Buku Catatan</h2>"+(h||"<p>Belum ada catatan. Kumpulkan Orb untuk mengisi buku ini.</p>"))}
+$("#md").addEventListener("click",e=>{const b=e.target.closest(".mc");if(b){const i=+b.dataset.m;closeM();if(i!=cur)go(i)}});
+$("#bm").onclick=()=>{if(started&&!dl)menu()};$("#bn").onclick=()=>{if(started&&!dl)notes()};
+function go(d){if(fl)return;fl=1;$("#fade").style.opacity=1;beep(300,.25,"triangle");setTimeout(()=>{build(d);$("#fade").style.opacity=0;fl=0;pcd=1.5;card(MAPS[d].n,MAPS[d].t)},400)}
+function talk(){if(dl||!npcNear||busy())return;dl={l:MAPS[cur].npc[4],i:0};showDl()}
+function showDl(){$("#dn").textContent=MAPS[cur].npc[2];$("#dt").textContent=dl.l[dl.i];$("#dg").style.display="block";$("#dx").textContent=dl.i<dl.l.length-1?"Lanjut":"Siap!"}
+function nextDl(){if(!dl)return;beep(600,.06);if(++dl.i>=dl.l.length){dl=null;$("#dg").style.display="none"}else showDl()}
+$("#dx").onclick=nextDl;$("#bt").onclick=talk;
+function win(){modal("<h2>Master ICT! 🎉</h2><p>Kamu mengumpulkan semua 15 Orb dan paham hardware, keamanan, dan jaringan. Hebat! Lanjut jelajah atau cek Buku Catatan untuk mengulang.</p>")}
+function getOrb(o){o.on=0;o.g.visible=false;S.o[cur].push(o.i);S.c+=5;save();beep(1000,.2,"triangle");const d=MAPS[cur].orbs[o.i];card(d[0],d[3]);hud();
+ if(S.o[cur].length==5){S.c+=30;save();setTimeout(()=>{hud();card("Misi selesai!","Kamu menyelesaikan "+MAPS[cur].n+". Bonus 30 koin! Buka Peta untuk pindah dunia.")},6200)}
+ if(S.o.reduce((a,b)=>a+b.length,0)==15)setTimeout(win,8000)}
+
+// ===== input =====
+const keys={};let jx=0,jy=0,jid=null,jh=0,ca=0,pitch=.5,dr=null;
+addEventListener("keydown",e=>{keys[e.code]=1;if(e.code=="KeyE"){dl?nextDl():talk()}});addEventListener("keyup",e=>keys[e.code]=0);
+const jb=$("#joy"),jk=$("#knob");
+function jm(e){const r=jb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,mm=r.width/2-8;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy);if(l>mm){dx*=mm/l;dy*=mm/l}jx=dx/mm;jy=-dy/mm;jk.style.transform=`translate(${dx}px,${dy}px)`}
+jb.addEventListener("pointerdown",e=>{jid=e.pointerId;jb.setPointerCapture(e.pointerId);jm(e)});
+jb.addEventListener("pointermove",e=>{if(e.pointerId==jid)jm(e)});
+const je=e=>{if(e.pointerId==jid){jid=null;jx=jy=0;jk.style.transform=""}};jb.addEventListener("pointerup",je);jb.addEventListener("pointercancel",je);
+cv.addEventListener("pointerdown",e=>{dr={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dr||e.pointerId!=dr.id)return;ca-=(e.clientX-dr.x)*.006;pitch=Math.max(.15,Math.min(1.1,pitch+(e.clientY-dr.y)*.004));dr.x=e.clientX;dr.y=e.clientY});
+cv.addEventListener("pointerup",()=>dr=null);cv.addEventListener("pointercancel",()=>dr=null);
+const bj=$("#bj");bj.addEventListener("pointerdown",e=>{e.preventDefault();jh=1});bj.addEventListener("pointerup",()=>jh=0);bj.addEventListener("pointerleave",()=>jh=0);
+
+// ===== loop =====
+let last=performance.now(),ph=0;
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;const T=t/1000;
+ let mv=0;
+ if(!busy()&&!fl){
+  const ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jx,iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+jy,l=Math.hypot(ix,iy);
+  if(l>.08){mv=1;const k=Math.min(1,l)/l*6,vx=(-Math.sin(ca)*iy+Math.cos(ca)*ix)*k,vz=(-Math.cos(ca)*iy-Math.sin(ca)*ix)*k,nx=p.x+vx*dt,nz=p.z+vz*dt;
+   if(!blk(nx,nz)){p.x=nx;p.z=nz}else if(!blk(nx,p.z))p.x=nx;else if(!blk(p.x,nz))p.z=nz;
+   const a=Math.atan2(vx,vz);let d=a-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,14*dt)}
+  if((keys.Space||jh)&&gnd){vy=9.6;gnd=false;beep(520,.08)}
+ }
+ vy-=26*dt;p.y+=vy*dt;const gy=gh(p.x,p.z,p.y);
+ if(p.y<=gy&&vy<=0){p.y=gy;vy=0;gnd=true}else if(p.y>gy+.05)gnd=false;
+ if(p.y<-8){p.x=MAPS[cur].sp[0];p.z=MAPS[cur].sp[1];p.y=gh(p.x,p.z,99);vy=0;card("Ups, jatuh!","Tenang, kamu kembali ke titik awal. Coba lagi!");beep(200,.3,"sawtooth")}
+ ph+=dt*11*mv;const sw=Math.sin(ph)*.8*mv,u=me.userData;u.l1.rotation.x=sw;u.l2.rotation.x=-sw;u.a1.rotation.x=-sw;u.a2.rotation.x=sw;
+ me.position.set(p.x,p.y,p.z);sh.position.set(p.x,Math.max(gy,-5)+.04,p.z);
+ for(const c of coins)if(c.on){c.g.rotation.y+=dt*3;c.g.position.y=c.y+Math.sin(T*3+c.y)*.12;
+  if(Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<1.1&&Math.abs(c.g.position.y-p.y-.9)<1.3){c.on=0;c.g.visible=false;S.c++;save();hud();beep(880,.08)}}
+ for(const o of orbs)if(o.on){o.g.rotation.y+=dt*2;o.r.rotation.z+=dt*3;o.g.position.y=o.y+Math.sin(T*2.5)*.2;
+  if(Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<1.5&&Math.abs(o.g.position.y-p.y-1)<1.6)getOrb(o)}
+ pcd-=dt;for(const q of ports){q.ring.rotation.z+=dt*2;if(pcd<=0&&!fl&&Math.hypot(q.x-p.x,q.z-p.z)<1.5&&Math.abs(q.g.position.y-p.y)<2.2)go(q.d)}
+ npcNear=Math.hypot(npc.x-p.x,npc.z-p.z)<3.4;$("#bt").style.display=npcNear&&!dl&&started?"block":"none";
+ if(npcNear&&!dl){const a=Math.atan2(p.x-npc.x,p.z-npc.z);npc.g.rotation.y=a}
+ const hz=Math.cos(pitch)*8.5,vv=Math.sin(pitch)*8.5;
+ cam.position.set(p.x+Math.sin(ca)*hz,p.y+1.4+vv,p.z+Math.cos(ca)*hz);cam.lookAt(p.x,p.y+1.4,p.z);
+ R.render(scene,cam)}
+
+// ===== start =====
+const swEl=$("#sw");
+function pick(c){S.col=c;setAv(c);[...swEl.children].forEach((b,i)=>b.classList.toggle("on",SW[i]==c))}
+SW.forEach(c=>{const b=document.createElement("button");b.style.background="#"+c.toString(16).padStart(6,"0");b.setAttribute("aria-label","Warna karakter");b.onclick=()=>pick(c);swEl.appendChild(b)});
+pick(S.col);build(0);
+$("#go").onclick=()=>{started=true;$("#st").style.display="none";beep(660,.15,"triangle");card("Selamat datang!","Geser joystick untuk jalan. Temui Pak Byte, lalu kumpulkan Orb dan koin.")};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
